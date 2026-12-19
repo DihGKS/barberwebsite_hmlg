@@ -1,0 +1,5 @@
+# Barbearia Hebreus — https://barbeariahebreus.com/
+User-agent: *
+Allow: /
+
+Sitemap: https://barbeariahebreus.com/sitemap.xml

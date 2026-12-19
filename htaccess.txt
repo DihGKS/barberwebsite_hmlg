@@ -1,0 +1,73 @@
+# ════════════════════════════════════════════════════════════════
+#  BARBEARIA HEBREUS — .htaccess (Hostgator / LiteSpeed)
+#  Domínio principal: https://barbeariahebreus.com  (sem www, HTTPS)
+#  Os blocos de módulo estão dentro de <IfModule> para que, se o servidor
+#  não suportar algum módulo, o site NÃO caia com erro 500.
+# ════════════════════════════════════════════════════════════════
+
+AddDefaultCharset UTF-8
+
+# ─── IMPEDE LISTAGEM DE DIRETÓRIOS ──────────────────────────────
+#  (ex.: acessar /img_hebreus/ ou /fonts/ não lista os arquivos)
+Options -Indexes
+
+# ─── REDIRECIONAMENTOS 301 ──────────────────────────────────────
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# 1) Domínio antigo .com.br (com ou sem www)  ->  .com   (301)
+RewriteCond %{REQUEST_URI} !^/\.well-known/
+RewriteCond %{HTTP_HOST} ^(www\.)?barbeariahebreus\.com\.br$ [NC]
+RewriteRule ^(.*)$ https://barbeariahebreus.com/$1 [R=301,L]
+
+# 2) www.barbeariahebreus.com  ->  barbeariahebreus.com   (301)
+RewriteCond %{REQUEST_URI} !^/\.well-known/
+RewriteCond %{HTTP_HOST} ^www\.barbeariahebreus\.com$ [NC]
+RewriteRule ^(.*)$ https://barbeariahebreus.com/$1 [R=301,L]
+
+# 3) HTTP  ->  HTTPS   (301)
+#    (exceção para .well-known: validação do SSL/AutoSSL do cPanel)
+RewriteCond %{REQUEST_URI} !^/\.well-known/
+RewriteCond %{HTTPS} off
+RewriteRule ^(.*)$ https://barbeariahebreus.com/$1 [R=301,L]
+
+# 4) /index.html  ->  /   (evita URL duplicada; o canonical da home é "/")
+RewriteCond %{THE_REQUEST} \s/index\.html[\s?] [NC]
+RewriteRule ^index\.html$ / [R=301,L]
+
+# 5) URLs sem extensão (links antigos)  ->  versão canônica com .html (301)
+#    Ex.: /servicos -> /servicos.html. A query string (gclid etc.) é preservada.
+RewriteRule ^(servicos|hebreus_vip|sobre_nos|trabalhe_conosco)/?$ /$1.html [R=301,L]
+</IfModule>
+
+# ─── COMPRESSÃO ─────────────────────────────────────────────────
+<IfModule mod_deflate.c>
+AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml application/xml application/javascript text/javascript application/json image/svg+xml
+</IfModule>
+
+# ─── CACHE DO NAVEGADOR ─────────────────────────────────────────
+#  CSS/JS usam ?v=N (cache busting), por isso podem ficar em cache
+#  por mais tempo. HTML, robots.txt e sitemap.xml NÃO recebem regra
+#  (continuam com o comportamento padrão do servidor).
+<IfModule mod_expires.c>
+ExpiresActive On
+ExpiresByType text/css "access plus 1 month"
+ExpiresByType application/javascript "access plus 1 month"
+ExpiresByType text/javascript "access plus 1 month"
+ExpiresByType image/jpeg "access plus 1 month"
+ExpiresByType image/png "access plus 1 month"
+ExpiresByType image/svg+xml "access plus 1 month"
+ExpiresByType image/x-icon "access plus 1 month"
+ExpiresByType font/woff2 "access plus 1 month"
+ExpiresByType font/woff "access plus 1 month"
+ExpiresByType font/ttf "access plus 1 month"
+</IfModule>
+
+# ─── SECURITY HEADERS (mantidos do .htaccess que já estava em produção) ──
+<IfModule mod_headers.c>
+Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+Header always set X-Content-Type-Options "nosniff"
+Header always set X-Frame-Options "SAMEORIGIN"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+</IfModule>
